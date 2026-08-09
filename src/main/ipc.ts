@@ -1,4 +1,4 @@
-import { app, dialog, ipcMain } from 'electron'
+import { app, dialog, ipcMain, nativeImage } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import { IPC } from '@shared/api'
@@ -92,6 +92,20 @@ export function registerIpc({ settings, connection, goproProvider, localProvider
   })
 
   ipcMain.handle(IPC.fsLocalThumbnail, (_e, p: string) => localThumbnail(localProvider.toAbsolute(p)))
+
+  let dragIcon: Electron.NativeImage | null = null
+  ipcMain.handle(IPC.fsStartDrag, (e, providerId: ProviderId, paths: string[]) => {
+    if (providerId !== 'library') throw new Error('Native drag is only available for library files')
+    dragIcon ??= nativeImage
+      .createFromPath(path.join(app.getAppPath(), 'build', 'icon.png'))
+      .resize({ width: 64, height: 64 })
+    const absPaths = paths.map((p) => localProvider.toAbsolute(p))
+    e.sender.startDrag({ file: absPaths[0], files: absPaths, icon: dragIcon })
+  })
+
+  ipcMain.handle(IPC.fsImportFiles, (_e, absPaths: string[], destRelDir: string) =>
+    localProvider.importFiles(absPaths, destRelDir)
+  )
 
   ipcMain.handle(IPC.dialogChooseFolder, async (_e, defaultPath?: string) => {
     const result = await dialog.showOpenDialog({

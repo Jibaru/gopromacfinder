@@ -30,6 +30,14 @@ export interface GpfApi {
     open(providerId: ProviderId, path: string): Promise<void>
     reveal(providerId: ProviderId, path: string): Promise<void>
     localThumbnail(path: string): Promise<string | null>
+    /** Begin a native OS drag of library files so they can be dropped in Finder. */
+    startDrag(providerId: ProviderId, paths: string[]): Promise<void>
+    /** Copy external files (absolute paths) into a library folder. */
+    importFiles(absPaths: string[], destRelDir: string): Promise<void>
+  }
+  native: {
+    /** Resolve a dropped File object to its absolute path (preload-local, no IPC). */
+    pathForFile(file: File): string
   }
   dialog: {
     chooseFolder(defaultPath?: string): Promise<string | null>
@@ -58,6 +66,8 @@ export const IPC = {
   fsOpen: 'fs:open',
   fsReveal: 'fs:reveal',
   fsLocalThumbnail: 'fs:local-thumbnail',
+  fsStartDrag: 'fs:start-drag',
+  fsImportFiles: 'fs:import-files',
   dialogChooseFolder: 'dialog:choose-folder',
   transferCheck: 'transfer:check',
   transferStart: 'transfer:start',
