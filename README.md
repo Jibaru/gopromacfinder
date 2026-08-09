@@ -1,50 +1,116 @@
-<img src="build/icon.png" width="96" align="right" alt="GoPro Finder icon">
+<div align="center">
+  <img src="build/icon.png" width="140" alt="GoPro Finder icon">
 
-# gopromacfinder
+  # GoPro Finder
 
-A Finder-style macOS app for browsing a GoPro connected over USB, built with Electron, React, and TypeScript.
+  **A Finder-style macOS browser for your GoPro.**
 
-Modern GoPros (HERO9+) don't mount as disks on macOS — they expose the [Open GoPro](https://gopro.github.io/OpenGoPro/) HTTP API over a USB network interface (the camera answers at `172.2x.x.51:8080`). This app speaks that protocol directly and pairs the camera with a local Library folder so every file operation lives where it's physically possible:
+  Plug in the camera, see your footage instantly — search, preview, copy, and organize
+  without ever pulling the SD card.
 
-| Operation | GoPro | Library (`~/Movies/GoPro`) |
-|---|---|---|
-| Browse, search, thumbnails | ✅ | ✅ |
-| Preview (in-app) / Open in default app | ✅ | ✅ |
-| Copy (with progress, Turbo Transfer, collision dialog) | ✅ → Mac | ✅ |
+  ![Platform](https://img.shields.io/badge/platform-macOS-black?logo=apple)
+  ![Electron](https://img.shields.io/badge/Electron-37-47848F?logo=electron&logoColor=white)
+  ![React](https://img.shields.io/badge/React-19-087EA4?logo=react&logoColor=white)
+  ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+  ![License](https://img.shields.io/badge/license-MIT-green)
+
+  <img src="docs/screenshot-camera-grid.png" width="850" alt="Browsing a HERO13 Black's media in grid view">
+</div>
+
+---
+
+## Why
+
+Modern GoPros (HERO9 and newer) **don't mount as disks on macOS**. They speak MTP — which macOS
+doesn't support — and expose the [Open GoPro](https://gopro.github.io/OpenGoPro/) HTTP API over a
+USB network interface instead. Finder shows nothing; GoPro's own app wants to own your library.
+
+GoPro Finder talks that wired API directly and pairs the camera with a local **Library** folder,
+in one window that looks and behaves like Finder.
+
+## Features
+
+- 🔌 **Zero-setup detection** — plug the camera in and it appears in the sidebar within seconds, with live connect/disconnect state and auto-reconnect
+- 🖼️ **Real thumbnails** — served straight from the camera; QuickLook-powered for local files
+- 🔍 **Search** — instant filename search across the camera or your Library
+- ▶️ **In-app preview** — play videos and view photos without downloading first; or open in the default macOS app
+- ⚡ **Fast copies** — GoPro Turbo Transfer switched on automatically, per-file progress, cancellation, and Finder-style *Keep Both / Replace / Skip* collision handling
+- 🗂️ **Full file management** on the Library side — rename, move, new folders, drag & drop from the camera
+- 🗑️ **Safe deletes** — camera deletions always confirm (they're permanent); Library deletions go to the Trash
+- 🎨 **Native feel** — vibrancy sidebar, grid & sortable list views, resizable panels and columns, dark mode, macOS-style overlay scrollbars
+
+### What works where
+
+The camera's protocol is read/delete-only — the UI offers each operation only where the hardware supports it:
+
+| Operation | GoPro (wired API) | Library (local folder) |
+|---|:---:|:---:|
+| Browse · Search · Thumbnails | ✅ | ✅ |
+| Preview · Open | ✅ | ✅ |
+| Copy | ✅ → Mac | ✅ |
 | Delete | ✅ permanent, confirmed | ✅ to Trash |
-| Rename / Move / New Folder | — not in the protocol | ✅ |
+| Rename · Move · New Folder | — not in the protocol | ✅ |
 
-## Develop
+<div align="center">
+  <img src="docs/screenshot-list-view.png" width="850" alt="List view with resizable columns">
+</div>
+
+## Getting started
+
+Requires **Node 22+** and **pnpm**. A GoPro connected over USB (in its default "GoPro Connect" mode) is detected automatically; the Library defaults to `~/Movies/GoPro` and is changeable in the sidebar.
 
 ```sh
 pnpm install
-pnpm dev
+pnpm dev          # run in development
 ```
 
-Plug the GoPro in via USB and turn it on — the app detects it within ~3 seconds and switches to it.
-
-`GPF_DEBUG_PORT=9222 pnpm dev` exposes a Chrome DevTools Protocol port for debugging.
-
-## Build
-
 ```sh
-pnpm build        # bundles main/preload/renderer into out/
+pnpm build        # bundle main / preload / renderer into out/
 pnpm start        # run the production bundle
-pnpm typecheck
+pnpm typecheck    # strict TS across both processes
 ```
 
 ## Architecture
 
-- `src/shared/` — domain types and the typed IPC contract (`GpfApi`) both processes compile against.
-- `src/main/` — all filesystem and network access. `services/storage/provider.ts` defines the `StorageProvider` interface with capability flags; `GoProProvider` (Open GoPro HTTP) and `LocalProvider` (library folder) implement it. `services/transfer.ts` streams copies with progress, cancellation, and collision policies. `media-protocol.ts` serves library files to the sandboxed renderer as `gpmedia://` with Range support so video can seek. `index.ts` is the composition root.
-- `src/preload/` — the only bridge between worlds; exposes `window.gpf` via `contextBridge`.
-- `src/renderer/` — React UI. Zustand stores per concern (`browser`, `gopro`, `transfers`, `settings`, `ui`); every user file action funnels through `lib/ops.ts`. The UI renders from `capabilities()`, never from provider identity — unsupported verbs simply don't appear.
+```mermaid
+flowchart LR
+    subgraph Renderer["Renderer (sandboxed)"]
+        UI[React UI] --> Stores[Zustand stores] --> Ops[lib/ops.ts]
+    end
+    Ops -->|"window.gpf (typed IPC)"| Preload[Preload bridge]
+    Preload --> IPC[IPC layer]
+    subgraph Main["Main process"]
+        IPC --> SP{{StorageProvider}}
+        SP --> GP[GoProProvider]
+        SP --> LP[LocalProvider]
+        IPC --> TS[TransferService]
+        GP --> API["Open GoPro HTTP API<br/>172.2x.x.51:8080"]
+        LP --> FS["~/Movies/GoPro"]
+    end
+```
 
-The renderer runs fully sandboxed (`contextIsolation`, no `nodeIntegration`).
+- **`src/shared/`** — domain types and the typed IPC contract (`GpfApi`) both processes compile against.
+- **`src/main/`** — all filesystem and network access. `StorageProvider` is an interface with **capability flags**; `GoProProvider` and `LocalProvider` implement it, and the UI renders from `capabilities()` — never from provider identity — so unsupported verbs simply don't appear. `TransferService` streams copies with progress, cancellation, and collision policies. A custom `gpmedia://` protocol serves Library files to the sandboxed renderer with HTTP Range support so `<video>` can seek. `index.ts` is the composition root.
+- **`src/preload/`** — the only bridge between worlds, exposing `window.gpf` via `contextBridge`.
+- **`src/renderer/`** — React 19 + Zustand, one store per concern; every user file action funnels through `lib/ops.ts` with unified error handling.
 
-## Notes
+The renderer runs fully sandboxed: `contextIsolation` on, `nodeIntegration` off.
 
-- The GoPro firmware rejects `%2F` in the `path` query param — URL builders encode per-segment and keep slashes literal (`goproApiPath`).
-- Turbo Transfer is switched on for the duration of camera downloads and off afterwards; the camera screen is locked out while it's active.
-- The sidebar and list-view columns are resizable by dragging; widths persist in `localStorage` (`gpf-layout`).
-- App icon lives in `build/` (`icon.svg` is the source; `icon.png`/`icon.icns` are rendered from it) and doubles as the splash screen artwork.
+## Development notes
+
+- `GPF_DEBUG_PORT=9222 pnpm dev` exposes a Chrome DevTools Protocol port for headless driving and screenshots.
+- The GoPro firmware rejects `%2F` in `path` query params — URL builders encode per-segment and keep slashes literal (`goproApiPath` in `src/shared/types.ts`).
+- Layout state (sidebar width, list columns) persists in `localStorage` under `gpf-layout`.
+- The app icon source is `build/icon.svg`; `icon.png` and `icon.icns` are rendered from it and it doubles as the splash screen artwork.
+
+## Roadmap
+
+- [ ] Chapter grouping (`GX01xxxx` / `GX02xxxx` chapters of one recording as a single clip)
+- [ ] Drag files out of the app straight into Finder
+- [ ] Column (Miller) view and Quick Look
+- [ ] Open GoPro over Wi-Fi
+- [ ] Signed & notarized DMG
+
+## License
+
+[MIT](LICENSE) © Ignacio Rueda
