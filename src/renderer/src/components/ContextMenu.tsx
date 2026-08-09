@@ -71,7 +71,7 @@ export function ContextMenu() {
       items.push({ label: 'Copy to…', separatorBefore: !isGoPro, action: () => void copyToChosenFolder(files) })
     }
     if (caps?.canMove) items.push({ label: 'Move to…', action: () => void moveToChosenFolder(entries) })
-    if (single && caps?.canRename)
+    if (single && caps?.canRename && !single.chapters)
       items.push({ label: 'Rename', action: () => browser.setRenaming(single.path) })
 
     items.push({

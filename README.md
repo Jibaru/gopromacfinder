@@ -105,7 +105,7 @@ The renderer runs fully sandboxed: `contextIsolation` on, `nodeIntegration` off.
 
 ## Roadmap
 
-- [ ] Chapter grouping (`GX01xxxx` / `GX02xxxx` chapters of one recording as a single clip)
+- [x] Chapter grouping (`GX01xxxx` / `GX02xxxx` chapters of one recording as a single clip)
 - [ ] Drag files out of the app straight into Finder
 - [ ] Column (Miller) view and Quick Look
 - [ ] Open GoPro over Wi-Fi

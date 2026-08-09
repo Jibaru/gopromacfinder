@@ -10,6 +10,12 @@ export interface FsEntry {
   kind: EntryKind
   size: number
   mtimeMs: number
+  /**
+   * When set, this entry represents a chaptered GoPro recording (GX01xxxx, GX02xxxx, …)
+   * shown as one clip: `path`/`name` are the first chapter's, `size` is the total,
+   * and operations apply to every chapter listed here.
+   */
+  chapters?: FsEntry[]
 }
 
 /** What operations a provider physically supports. The UI renders from this, never from the provider id. */
