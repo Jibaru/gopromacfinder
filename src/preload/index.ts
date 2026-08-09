@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { IPC, type GpfApi } from '@shared/api'
 import type { GoProStatus, TransferProgress } from '@shared/types'
 
@@ -30,7 +30,12 @@ const api: GpfApi = {
       ipcRenderer.invoke(IPC.fsCreateFolder, providerId, parentDir, name),
     open: (providerId, path) => ipcRenderer.invoke(IPC.fsOpen, providerId, path),
     reveal: (providerId, path) => ipcRenderer.invoke(IPC.fsReveal, providerId, path),
-    localThumbnail: (path) => ipcRenderer.invoke(IPC.fsLocalThumbnail, path)
+    localThumbnail: (path) => ipcRenderer.invoke(IPC.fsLocalThumbnail, path),
+    startDrag: (providerId, paths) => ipcRenderer.invoke(IPC.fsStartDrag, providerId, paths),
+    importFiles: (absPaths, destRelDir) => ipcRenderer.invoke(IPC.fsImportFiles, absPaths, destRelDir)
+  },
+  native: {
+    pathForFile: (file) => webUtils.getPathForFile(file)
   },
   dialog: {
     chooseFolder: (defaultPath) => ipcRenderer.invoke(IPC.dialogChooseFolder, defaultPath)

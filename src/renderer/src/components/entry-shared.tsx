@@ -4,6 +4,7 @@ import { useBrowser } from '@/stores/browser'
 import { useUi } from '@/stores/ui'
 import { clickSelect, selectedEntries } from '@/lib/selection'
 import { dropIntoLibraryFolder, hasDragData, setDragData } from '@/lib/drag'
+import { expandChapters } from '@/lib/chapters'
 import { openEntry, renameEntry } from '@/lib/ops'
 
 /** Interaction props shared by grid tiles and list rows. */
@@ -35,7 +36,17 @@ export function useEntryHandlers(entry: FsEntry, displayed: FsEntry[]) {
       onDragStart: (e: React.DragEvent) => {
         let targets = selectedEntries(displayed)
         if (!targets.some((t) => t.path === entry.path)) targets = [entry]
-        setDragData(e, targets)
+        if (entry.providerId === 'library') {
+          // Native OS drag: the files can be dropped straight into Finder
+          // (and land back in our own drop targets as dataTransfer.files).
+          e.preventDefault()
+          void window.gpf.fs.startDrag(
+            'library',
+            expandChapters(targets).map((t) => t.path)
+          )
+        } else {
+          setDragData(e, targets)
+        }
       },
       onDragOver: (e: React.DragEvent) => {
         if (!isDroppableFolder || !hasDragData(e)) return

@@ -106,6 +106,20 @@ export class LocalProvider implements StorageProvider {
     }
   }
 
+  /** Copy external files into a library folder, auto-renaming on collision. */
+  async importFiles(absPaths: string[], destRelDir: string): Promise<void> {
+    const destDir = this.toAbsolute(destRelDir)
+    for (const src of absPaths) {
+      let dest = path.join(destDir, path.basename(src))
+      const ext = path.extname(dest)
+      const base = path.basename(dest, ext)
+      for (let i = 2; fs.existsSync(dest); i++) {
+        dest = path.join(destDir, `${base} ${i}${ext}`)
+      }
+      await fsp.copyFile(src, dest)
+    }
+  }
+
   async createFolder(parentDir: string, name: string): Promise<void> {
     if (!name || name.includes('/')) throw new Error(`Invalid folder name: ${name}`)
     await fsp.mkdir(path.join(this.toAbsolute(parentDir), name))
