@@ -1,3 +1,5 @@
 allowBuilds:
   electron: true
   esbuild: true
+  electron-winstaller: true
+  dmg-license: true

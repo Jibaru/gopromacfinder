@@ -1,0 +1,19 @@
+appId: com.jibaru.gopromacfinder
+productName: GoPro Finder
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**
+  - build/icon.svg
+  - build/icon.png
+npmRebuild: false
+mac:
+  category: public.app-category.photography
+  icon: build/icon.icns
+  identity: null
+  target:
+    - target: dmg
+      arch: arm64
+    - target: zip
+      arch: arm64
