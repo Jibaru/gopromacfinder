@@ -1,6 +1,7 @@
 import { useBrowser, displayedEntries } from '@/stores/browser'
 import { useGoPro } from '@/stores/gopro'
 import { useUi } from '@/stores/ui'
+import { FileColumns } from './FileColumns'
 import { FileGrid } from './FileGrid'
 import { FileList } from './FileList'
 
@@ -43,7 +44,10 @@ export function ContentView() {
         {searching ? `No results for “${browser.query}”` : 'This folder is empty'}
       </div>
     )
-  } else if (browser.viewMode === 'grid') {
+  } else if (browser.viewMode === 'columns' && !searching) {
+    body = <FileColumns />
+  } else if (browser.viewMode === 'grid' || browser.viewMode === 'columns') {
+    // search results always render flat — column view has no folder hierarchy to show
     body = <FileGrid displayed={displayed} searching={searching} />
   } else {
     body = <FileList displayed={displayed} searching={searching} />

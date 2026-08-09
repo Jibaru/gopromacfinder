@@ -87,6 +87,18 @@ export function ListViewIcon() {
   )
 }
 
+export function ColumnViewIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width={15} height={15} aria-hidden>
+      <g fill="currentColor">
+        <rect x="1" y="2" width="4" height="12" rx="1" />
+        <rect x="6" y="2" width="4" height="12" rx="1" />
+        <rect x="11" y="2" width="4" height="12" rx="1" />
+      </g>
+    </svg>
+  )
+}
+
 export function SearchIcon() {
   return (
     <svg viewBox="0 0 16 16" width={13} height={13} aria-hidden>

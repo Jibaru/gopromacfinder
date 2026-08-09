@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useBrowser } from '@/stores/browser'
 import { useGoPro } from '@/stores/gopro'
-import { ChevronIcon, GridViewIcon, ListViewIcon, SearchIcon } from './icons'
+import { ChevronIcon, ColumnViewIcon, GridViewIcon, ListViewIcon, SearchIcon } from './icons'
 
 export function Toolbar() {
   const { root, path, history, future, back, forward, query, setQuery, runSearch, viewMode, setViewMode } =
@@ -50,6 +50,13 @@ export function Toolbar() {
           title="List view"
         >
           <ListViewIcon />
+        </button>
+        <button
+          className={`segment ${viewMode === 'columns' ? 'active' : ''}`}
+          onClick={() => setViewMode('columns')}
+          title="Column view"
+        >
+          <ColumnViewIcon />
         </button>
       </div>
       <div className="search-field">

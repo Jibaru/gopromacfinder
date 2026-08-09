@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { Capabilities, FsEntry, ProviderId } from '@shared/types'
 import { groupChapters } from '@/lib/chapters'
 
-export type ViewMode = 'grid' | 'list'
+export type ViewMode = 'grid' | 'list' | 'columns'
 export type SortKey = 'name' | 'mtimeMs' | 'size' | 'kind'
 
 interface Location {
