@@ -32,6 +32,8 @@ export interface GpfApi {
     localThumbnail(path: string): Promise<string | null>
     /** Begin a native OS drag of library files so they can be dropped in Finder. */
     startDrag(providerId: ProviderId, paths: string[]): Promise<void>
+    /** Open the native macOS Quick Look panel for a library file. */
+    quickLook(providerId: ProviderId, path: string): Promise<void>
     /** Copy external files (absolute paths) into a library folder. */
     importFiles(absPaths: string[], destRelDir: string): Promise<void>
   }
@@ -67,6 +69,7 @@ export const IPC = {
   fsReveal: 'fs:reveal',
   fsLocalThumbnail: 'fs:local-thumbnail',
   fsStartDrag: 'fs:start-drag',
+  fsQuickLook: 'fs:quick-look',
   fsImportFiles: 'fs:import-files',
   dialogChooseFolder: 'dialog:choose-folder',
   transferCheck: 'transfer:check',

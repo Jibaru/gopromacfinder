@@ -54,10 +54,15 @@ export default function App() {
         e.preventDefault()
         requestDelete(selectedEntries(displayed))
       } else if (e.key === ' ') {
-        const first = selectedEntries(displayed).find((s) => s.kind === 'video' || s.kind === 'photo')
+        const first = selectedEntries(displayed).find((s) => s.kind !== 'folder')
         if (first) {
           e.preventDefault()
-          browser.setPreview(first)
+          if (first.providerId === 'library') {
+            // Native macOS Quick Look for anything on disk
+            void window.gpf.fs.quickLook('library', first.path)
+          } else if (first.kind === 'video' || first.kind === 'photo') {
+            browser.setPreview(first)
+          }
         }
       } else if (e.key === 'Enter') {
         const selected = selectedEntries(displayed)

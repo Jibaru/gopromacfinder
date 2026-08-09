@@ -57,6 +57,8 @@ export function ContextMenu() {
     const isGoPro = entries[0].providerId === 'gopro'
 
     if (single) items.push({ label: single.kind === 'folder' ? 'Open' : 'Preview', action: () => openEntry(single) })
+    if (single && single.kind !== 'folder' && caps?.canReveal)
+      items.push({ label: 'Quick Look', action: () => void window.gpf.fs.quickLook('library', single.path) })
     if (single && single.kind !== 'folder')
       items.push({ label: 'Open in Default App', action: () => openWithDefaultApp(single) })
     if (single && caps?.canReveal) items.push({ label: 'Reveal in Finder', action: () => revealInFinder(single) })

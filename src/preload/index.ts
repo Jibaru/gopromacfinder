@@ -32,6 +32,7 @@ const api: GpfApi = {
     reveal: (providerId, path) => ipcRenderer.invoke(IPC.fsReveal, providerId, path),
     localThumbnail: (path) => ipcRenderer.invoke(IPC.fsLocalThumbnail, path),
     startDrag: (providerId, paths) => ipcRenderer.invoke(IPC.fsStartDrag, providerId, paths),
+    quickLook: (providerId, path) => ipcRenderer.invoke(IPC.fsQuickLook, providerId, path),
     importFiles: (absPaths, destRelDir) => ipcRenderer.invoke(IPC.fsImportFiles, absPaths, destRelDir)
   },
   native: {
