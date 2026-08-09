@@ -5,9 +5,15 @@ import { GoProClient } from './client'
 
 const POLL_INTERVAL_MS = 3000
 
+/** In Wi-Fi AP mode the camera always answers at this address once the Mac joins its network. */
+const WIFI_AP_BASE_URL = 'http://10.5.5.9:8080'
+
 /**
- * Watches for a GoPro on USB. The camera exposes an NCM network interface where the
- * host gets a 172.2x.1xx.5x address and the camera answers at .51 on port 8080.
+ * Watches for a GoPro over USB or Wi-Fi.
+ * - USB: the camera exposes an NCM network interface where the host gets a
+ *   172.2x.1xx.5x address and the camera answers at .51 on port 8080.
+ * - Wi-Fi: when the Mac joins the camera's own access point (SSID shown under
+ *   Preferences → Wireless Connections), the camera answers at 10.5.5.9:8080.
  */
 export class GoProConnection extends EventEmitter {
   private status: GoProStatus = { connected: false, baseUrl: null, modelName: null, serialNumber: null }
@@ -40,10 +46,16 @@ export class GoProConnection extends EventEmitter {
       for (const addr of addrs ?? []) {
         if (addr.family !== 'IPv4' || addr.internal) continue
         const parts = addr.address.split('.')
-        if (parts[0] !== '172') continue
-        urls.add(`http://${parts[0]}.${parts[1]}.${parts[2]}.51:8080`)
+        if (parts[0] === '172') {
+          urls.add(`http://${parts[0]}.${parts[1]}.${parts[2]}.51:8080`) // USB NCM
+        }
+        if (parts[0] === '10' && parts[1] === '5' && parts[2] === '5') {
+          urls.add(WIFI_AP_BASE_URL) // joined the camera's Wi-Fi AP
+        }
       }
     }
+    // Cheap last resort: catches AP setups where the interface list is ambiguous.
+    urls.add(WIFI_AP_BASE_URL)
     return [...urls]
   }
 
