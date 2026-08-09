@@ -109,7 +109,24 @@ The renderer runs fully sandboxed: `contextIsolation` on, `nodeIntegration` off.
 - [x] Drag files out of the app straight into Finder (Library files; camera files copy first)
 - [x] Column (Miller) view and Quick Look (native panel for Library files)
 - [x] Open GoPro over Wi-Fi (join the camera's AP; USB stays the fast path)
-- [ ] Signed & notarized DMG
+- [x] Signed & notarized DMG — pipeline ready via `pnpm dist:signed` (needs an Apple Developer ID; see Releasing)
+
+## Releasing
+
+`pnpm dist` produces an **unsigned** arm64 DMG + zip in `dist/` (first launch needs right-click → Open, or `xattr -dr com.apple.quarantine`).
+
+`pnpm dist:signed` produces a signed & notarized build. It needs, one time:
+
+1. An [Apple Developer](https://developer.apple.com) account with a **Developer ID Application** certificate installed in your login keychain (Xcode → Settings → Accounts → Manage Certificates), and
+2. these environment variables for notarization:
+
+```sh
+export APPLE_ID="you@example.com"
+export APPLE_APP_SPECIFIC_PASSWORD="xxxx-xxxx-xxxx-xxxx"   # appleid.apple.com → App-Specific Passwords
+export APPLE_TEAM_ID="XXXXXXXXXX"
+```
+
+The signed config (`electron-builder-signed.yml`) enables the hardened runtime with `build/entitlements.mac.plist` and submits the build to Apple's notary service automatically.
 
 ## License
 
