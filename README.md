@@ -1,3 +1,5 @@
+<img src="build/icon.png" width="96" align="right" alt="GoPro Finder icon">
+
 # gopromacfinder
 
 A Finder-style macOS app for browsing a GoPro connected over USB, built with Electron, React, and TypeScript.
@@ -44,3 +46,5 @@ The renderer runs fully sandboxed (`contextIsolation`, no `nodeIntegration`).
 
 - The GoPro firmware rejects `%2F` in the `path` query param — URL builders encode per-segment and keep slashes literal (`goproApiPath`).
 - Turbo Transfer is switched on for the duration of camera downloads and off afterwards; the camera screen is locked out while it's active.
+- The sidebar and list-view columns are resizable by dragging; widths persist in `localStorage` (`gpf-layout`).
+- App icon lives in `build/` (`icon.svg` is the source; `icon.png`/`icon.icns` are rendered from it) and doubles as the splash screen artwork.

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useBrowser } from '@/stores/browser'
 import { useGoPro } from '@/stores/gopro'
 import { useSettings } from '@/stores/settings'
+import { useLayout } from '@/stores/layout'
 import { useUi } from '@/stores/ui'
 import { dropIntoLibraryFolder, hasDragData } from '@/lib/drag'
 import { CameraDot } from './icons'
@@ -11,6 +12,7 @@ export function Sidebar() {
   const status = useGoPro((s) => s.status)
   const { settings, chooseLibraryFolder } = useSettings()
   const showToast = useUi((s) => s.showToast)
+  const sidebarWidth = useLayout((s) => s.sidebarWidth)
   const [libraryDropTarget, setLibraryDropTarget] = useState(false)
 
   const selectGoPro = () => {
@@ -22,7 +24,7 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" style={{ width: sidebarWidth }}>
       <div className="sidebar-drag-region" />
       <div className="sidebar-section">Locations</div>
 

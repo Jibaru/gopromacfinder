@@ -7,6 +7,7 @@ import { LocalProvider } from './services/storage/local-provider'
 import { TransferService } from './services/transfer'
 import { registerIpc } from './ipc'
 import { registerMediaProtocol } from './media-protocol'
+import { createSplash, SPLASH_MIN_MS } from './splash'
 import { IPC } from '@shared/api'
 
 if (process.env['GPF_DEBUG_PORT']) {
@@ -23,7 +24,10 @@ function broadcast(channel: string, payload: unknown): void {
   }
 }
 
-function createWindow(): void {
+function createWindow(withSplash: boolean): void {
+  const splash = withSplash ? createSplash() : null
+  const splashShownAt = Date.now()
+
   const win = new BrowserWindow({
     width: 1150,
     height: 740,
@@ -41,7 +45,17 @@ function createWindow(): void {
     }
   })
 
-  win.once('ready-to-show', () => win.show())
+  win.once('ready-to-show', () => {
+    const reveal = (): void => {
+      splash?.close()
+      win.show()
+    }
+    if (splash) {
+      setTimeout(reveal, Math.max(0, SPLASH_MIN_MS - (Date.now() - splashShownAt)))
+    } else {
+      reveal()
+    }
+  })
   win.webContents.setWindowOpenHandler(({ url }) => {
     void shell.openExternal(url)
     return { action: 'deny' }
@@ -73,12 +87,18 @@ void app.whenReady().then(() => {
   connection.on('status', (status) => broadcast(IPC.goproStatusEvent, status))
   connection.start()
 
+  try {
+    app.dock?.setIcon(path.join(app.getAppPath(), 'build', 'icon.png'))
+  } catch {
+    // cosmetic only — never block startup on the dock icon
+  }
+
   registerMediaProtocol(localProvider)
   registerIpc({ settings, connection, goproProvider, localProvider, transfers })
-  createWindow()
+  createWindow(true)
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    if (BrowserWindow.getAllWindows().length === 0) createWindow(false)
   })
 })
 

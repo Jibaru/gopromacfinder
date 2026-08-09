@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="squircle">
+      <rect x="64" y="64" width="896" height="896" rx="200"/>
+    </clipPath>
+    <linearGradient id="halfLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdfeff"/>
+      <stop offset="1" stop-color="#d8e9fa"/>
+    </linearGradient>
+    <linearGradient id="halfBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#45a8f9"/>
+      <stop offset="1" stop-color="#0d6fd3"/>
+    </linearGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#33383f"/>
+      <stop offset="1" stop-color="#181b1f"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.38" cy="0.34" r="0.8">
+      <stop offset="0" stop-color="#4cbcff"/>
+      <stop offset="0.45" stop-color="#0f5f9e"/>
+      <stop offset="1" stop-color="#051d30"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <rect x="64" y="64" width="448" height="896" fill="url(#halfLight)"/>
+    <rect x="512" y="64" width="448" height="896" fill="url(#halfBlue)"/>
+    <!-- gloss across the top, like the Finder icon's sheen -->
+    <rect x="64" y="64" width="896" height="330" fill="url(#shine)"/>
+  </g>
+
+  <!-- left eye: GoPro lens — rounded-square bezel with concentric glass -->
+  <g>
+    <rect x="210" y="296" width="248" height="248" rx="56" fill="url(#bezel)"/>
+    <rect x="210" y="296" width="248" height="248" rx="56" fill="none" stroke="#000" stroke-opacity="0.28" stroke-width="6"/>
+    <circle cx="334" cy="420" r="96" fill="#0f1317"/>
+    <circle cx="334" cy="420" r="80" fill="url(#glass)"/>
+    <circle cx="334" cy="420" r="80" fill="none" stroke="#0a3a5c" stroke-width="4"/>
+    <circle cx="334" cy="420" r="46" fill="#04121f"/>
+    <circle cx="306" cy="390" r="19" fill="#a8e0ff" opacity="0.9"/>
+    <circle cx="362" cy="448" r="9" fill="#57b7f0" opacity="0.6"/>
+  </g>
+
+  <!-- right eye: Finder style -->
+  <rect x="668" y="316" width="66" height="208" rx="33" fill="#0b3a63"/>
+
+  <!-- Finder smile spanning both halves, ends curling up -->
+  <path d="M308 652 C 292 762, 414 820, 512 820 C 610 820, 732 762, 716 652"
+        fill="none" stroke="#0b3a63" stroke-width="46" stroke-linecap="round"/>
+</svg>

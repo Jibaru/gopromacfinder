@@ -66,7 +66,7 @@ button {
 /* ---------- Sidebar ---------- */
 
 .sidebar {
-  width: 210px;
+  width: 210px; /* overridden inline by the layout store */
   flex-shrink: 0;
   background: var(--sidebar-bg);
   border-right: 1px solid var(--border);
@@ -452,20 +452,20 @@ button {
 }
 
 .cell-date {
-  width: 170px;
+  width: var(--w-date, 170px);
   flex-shrink: 0;
   color: var(--text-dim);
 }
 
 .cell-size {
-  width: 90px;
+  width: var(--w-size, 90px);
   flex-shrink: 0;
   color: var(--text-dim);
   text-align: right;
 }
 
 .cell-kind {
-  width: 90px;
+  width: var(--w-kind, 90px);
   flex-shrink: 0;
   color: var(--text-dim);
 }
@@ -485,6 +485,56 @@ button {
   width: 100%;
   max-width: 180px;
   user-select: text;
+}
+
+/* ---------- Resizers ---------- */
+
+.sidebar-resizer {
+  width: 7px;
+  margin: 0 -3px 0 -4px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  z-index: 5;
+}
+
+.sidebar-resizer:hover {
+  background: var(--accent-soft);
+}
+
+.list-header-cell {
+  position: relative;
+}
+
+.col-resizer {
+  position: absolute;
+  right: -5px;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: col-resize;
+  z-index: 2;
+}
+
+.col-resizer:hover::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  bottom: 3px;
+  width: 2px;
+  background: var(--accent);
+  border-radius: 1px;
+}
+
+body.resizing {
+  cursor: col-resize;
+}
+
+body.resizing .list-header-cell,
+body.resizing .sidebar-item,
+body.resizing .grid-tile,
+body.resizing .list-row {
+  pointer-events: none;
 }
 
 /* ---------- Path bar ---------- */

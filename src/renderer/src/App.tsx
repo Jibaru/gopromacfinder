@@ -3,8 +3,10 @@ import { useBrowser, displayedEntries } from '@/stores/browser'
 import { useGoPro } from '@/stores/gopro'
 import { useSettings } from '@/stores/settings'
 import { useTransfers } from '@/stores/transfers'
+import { useLayout } from '@/stores/layout'
 import { selectedEntries } from '@/lib/selection'
 import { openEntry, requestDelete } from '@/lib/ops'
+import { startHorizontalDrag } from '@/lib/resize'
 import { Sidebar } from '@/components/Sidebar'
 import { Toolbar } from '@/components/Toolbar'
 import { ContentView } from '@/components/ContentView'
@@ -77,6 +79,13 @@ export default function App() {
   return (
     <div className="app">
       <Sidebar />
+      <div
+        className="sidebar-resizer"
+        onMouseDown={(e) => {
+          const base = useLayout.getState().sidebarWidth
+          startHorizontalDrag(e, (dx) => useLayout.getState().setSidebarWidth(base + dx))
+        }}
+      />
       <div className="main-pane">
         <Toolbar />
         <ContentView />

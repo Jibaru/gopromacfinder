@@ -1,16 +1,38 @@
 import type { FsEntry } from '@shared/types'
 import { useBrowser, type SortKey } from '@/stores/browser'
+import { useLayout, type ColumnWidths } from '@/stores/layout'
 import { formatBytes, formatDate, kindLabel } from '@/lib/format'
+import { startHorizontalDrag } from '@/lib/resize'
 import { Thumb } from './Thumb'
 import { RenameInput, parentCaption, useEntryHandlers } from './entry-shared'
 
-function HeaderCell({ label, sortKey, className }: { label: string; sortKey: SortKey; className: string }) {
+function HeaderCell({
+  label,
+  sortKey,
+  className,
+  resizeKey
+}: {
+  label: string
+  sortKey: SortKey
+  className: string
+  resizeKey?: keyof ColumnWidths
+}) {
   const { sortKey: activeKey, sortDir, setSort } = useBrowser()
   const active = activeKey === sortKey
   return (
     <button className={`list-header-cell ${className} ${active ? 'active' : ''}`} onClick={() => setSort(sortKey)}>
       {label}
       {active && <span className="sort-arrow">{sortDir === 'asc' ? '▲' : '▼'}</span>}
+      {resizeKey && (
+        <span
+          className="col-resizer"
+          onClick={(e) => e.stopPropagation()}
+          onMouseDown={(e) => {
+            const base = useLayout.getState().columns[resizeKey]
+            startHorizontalDrag(e, (dx) => useLayout.getState().setColumnWidth(resizeKey, base + dx))
+          }}
+        />
+      )}
     </button>
   )
 }
@@ -58,13 +80,20 @@ function ListRow({
 }
 
 export function FileList({ displayed, searching }: { displayed: FsEntry[]; searching: boolean }) {
+  const columns = useLayout((s) => s.columns)
+  const columnVars = {
+    '--w-date': `${columns.date}px`,
+    '--w-size': `${columns.size}px`,
+    '--w-kind': `${columns.kind}px`
+  } as React.CSSProperties
+
   return (
-    <div className="file-list">
+    <div className="file-list" style={columnVars}>
       <div className="list-header">
         <HeaderCell label="Name" sortKey="name" className="cell-name" />
-        <HeaderCell label="Date Modified" sortKey="mtimeMs" className="cell-date" />
-        <HeaderCell label="Size" sortKey="size" className="cell-size" />
-        <HeaderCell label="Kind" sortKey="kind" className="cell-kind" />
+        <HeaderCell label="Date Modified" sortKey="mtimeMs" className="cell-date" resizeKey="date" />
+        <HeaderCell label="Size" sortKey="size" className="cell-size" resizeKey="size" />
+        <HeaderCell label="Kind" sortKey="kind" className="cell-kind" resizeKey="kind" />
       </div>
       {displayed.map((entry, i) => (
         <ListRow key={entry.path} entry={entry} displayed={displayed} index={i} searching={searching} />
