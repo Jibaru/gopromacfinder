@@ -107,7 +107,7 @@ The renderer runs fully sandboxed: `contextIsolation` on, `nodeIntegration` off.
 
 - [x] Chapter grouping (`GX01xxxx` / `GX02xxxx` chapters of one recording as a single clip)
 - [x] Drag files out of the app straight into Finder (Library files; camera files copy first)
-- [ ] Column (Miller) view and Quick Look
+- [x] Column (Miller) view and Quick Look (native panel for Library files)
 - [ ] Open GoPro over Wi-Fi
 - [ ] Signed & notarized DMG
 

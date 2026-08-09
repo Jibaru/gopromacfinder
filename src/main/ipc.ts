@@ -1,4 +1,4 @@
-import { app, dialog, ipcMain, nativeImage } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeImage } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import { IPC } from '@shared/api'
@@ -106,6 +106,12 @@ export function registerIpc({ settings, connection, goproProvider, localProvider
   ipcMain.handle(IPC.fsImportFiles, (_e, absPaths: string[], destRelDir: string) =>
     localProvider.importFiles(absPaths, destRelDir)
   )
+
+  ipcMain.handle(IPC.fsQuickLook, (e, providerId: ProviderId, p: string) => {
+    if (providerId !== 'library') throw new Error('Quick Look is only available for library files')
+    const abs = localProvider.toAbsolute(p)
+    BrowserWindow.fromWebContents(e.sender)?.previewFile(abs, path.basename(abs))
+  })
 
   ipcMain.handle(IPC.dialogChooseFolder, async (_e, defaultPath?: string) => {
     const result = await dialog.showOpenDialog({
