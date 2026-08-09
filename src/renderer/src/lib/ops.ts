@@ -2,6 +2,7 @@ import type { FsEntry, TransferItem } from '@shared/types'
 import { useBrowser } from '@/stores/browser'
 import { useSettings } from '@/stores/settings'
 import { useUi } from '@/stores/ui'
+import { expandChapters } from '@/lib/chapters'
 
 /**
  * All user-triggered file operations live here, so components stay declarative
@@ -21,7 +22,7 @@ async function guarded(action: () => Promise<void>): Promise<void> {
 }
 
 function toTransferItems(entries: FsEntry[]): TransferItem[] {
-  return entries
+  return expandChapters(entries)
     .filter((e) => e.kind !== 'folder')
     .map((e) => ({ providerId: e.providerId, path: e.path, name: e.name, size: e.size }))
 }
@@ -83,7 +84,9 @@ export async function copyToChosenFolder(entries: FsEntry[]): Promise<void> {
 /** Move library entries into a library-relative folder. */
 export async function moveWithinLibrary(entries: FsEntry[], destRel: string): Promise<void> {
   await guarded(async () => {
-    const paths = entries.map((e) => e.path).filter((p) => p !== destRel)
+    const paths = expandChapters(entries)
+      .map((e) => e.path)
+      .filter((p) => p !== destRel)
     if (paths.length === 0) return
     await window.gpf.fs.move('library', paths, destRel)
     await useBrowser.getState().refresh()
@@ -116,7 +119,7 @@ export async function performDelete(entries: FsEntry[]): Promise<void> {
   await guarded(async () => {
     await window.gpf.fs.remove(
       entries[0].providerId,
-      entries.map((e) => e.path)
+      expandChapters(entries).map((e) => e.path)
     )
     useBrowser.getState().setSelection([])
     await useBrowser.getState().refresh()

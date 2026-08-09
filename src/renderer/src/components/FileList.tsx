@@ -66,6 +66,7 @@ function ListRow({
         ) : (
           <span className="list-name" title={entry.name}>
             {entry.name}
+            {entry.chapters && <span className="chapter-badge inline">{entry.chapters.length}×</span>}
             {caption && <span className="list-caption"> — {caption}</span>}
           </span>
         )}

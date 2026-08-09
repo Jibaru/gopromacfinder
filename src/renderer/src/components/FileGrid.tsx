@@ -13,6 +13,7 @@ function GridTile({ entry, displayed, showCaption }: { entry: FsEntry; displayed
     <div className={`grid-tile ${selected ? 'selected' : ''} ${dropTarget ? 'drop-target' : ''}`} {...handlers}>
       <div className="grid-thumb">
         <Thumb entry={entry} size={72} />
+        {entry.chapters && <span className="chapter-badge">{entry.chapters.length}×</span>}
       </div>
       {renaming ? (
         <RenameInput entry={entry} />

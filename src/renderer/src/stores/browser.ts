@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { Capabilities, FsEntry, ProviderId } from '@shared/types'
+import { groupChapters } from '@/lib/chapters'
 
 export type ViewMode = 'grid' | 'list'
 export type SortKey = 'name' | 'mtimeMs' | 'size' | 'kind'
@@ -167,9 +168,9 @@ export const useBrowser = create<BrowserStore>((set, get) => ({
   setPreview: (preview) => set({ preview })
 }))
 
-/** Entries as currently displayed: search results when searching, else the folder, sorted. */
+/** Entries as currently displayed: search results when searching, else the folder, chapter-grouped and sorted. */
 export function displayedEntries(s: Pick<BrowserStore, 'entries' | 'searchResults' | 'sortKey' | 'sortDir'>): FsEntry[] {
-  const source = s.searchResults ?? s.entries
+  const source = groupChapters(s.searchResults ?? s.entries)
   const dir = s.sortDir === 'asc' ? 1 : -1
   return [...source].sort((a, b) => {
     if ((a.kind === 'folder') !== (b.kind === 'folder')) return a.kind === 'folder' ? -1 : 1

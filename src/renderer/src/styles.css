@@ -371,10 +371,28 @@ button {
 }
 
 .grid-thumb {
+  position: relative;
   width: 76px;
   height: 76px;
   display: grid;
   place-items: center;
+}
+
+.chapter-badge {
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  background: rgba(20, 20, 22, 0.82);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 7px;
+}
+
+.chapter-badge.inline {
+  position: static;
+  margin-left: 6px;
 }
 
 .thumb-img {
