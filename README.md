@@ -57,7 +57,7 @@ The camera's protocol is read/delete-only — the UI offers each operation only 
 
 ## Getting started
 
-Requires **Node 22+** and **pnpm**. A GoPro connected over USB (in its default "GoPro Connect" mode) is detected automatically; the Library defaults to `~/Movies/GoPro` and is changeable in the sidebar.
+Requires **Node 22+** and **pnpm**. A GoPro connected over USB (in its default "GoPro Connect" mode) is detected automatically. Wi-Fi works too: enable the camera's wireless connections, join its network from the macOS Wi-Fi menu (SSID and password are shown under Preferences → Wireless Connections on the camera), and it appears the same way — USB remains the faster transfer path. The Library defaults to `~/Movies/GoPro` and is changeable in the sidebar.
 
 ```sh
 pnpm install
@@ -108,7 +108,7 @@ The renderer runs fully sandboxed: `contextIsolation` on, `nodeIntegration` off.
 - [x] Chapter grouping (`GX01xxxx` / `GX02xxxx` chapters of one recording as a single clip)
 - [x] Drag files out of the app straight into Finder (Library files; camera files copy first)
 - [x] Column (Miller) view and Quick Look (native panel for Library files)
-- [ ] Open GoPro over Wi-Fi
+- [x] Open GoPro over Wi-Fi (join the camera's AP; USB stays the fast path)
 - [ ] Signed & notarized DMG
 
 ## License

@@ -23,7 +23,10 @@ export function ContentView() {
     body = (
       <div className="empty-state">
         <div className="empty-title">GoPro disconnected</div>
-        <div className="empty-detail">Plug the camera in via USB and make sure it is turned on.</div>
+        <div className="empty-detail">
+          Plug the camera in via USB, or join its Wi-Fi network (Preferences → Wireless Connections on
+          the camera shows the SSID and password).
+        </div>
       </div>
     )
   } else if (browser.error) {

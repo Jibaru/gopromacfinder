@@ -17,7 +17,7 @@ export function Sidebar() {
 
   const selectGoPro = () => {
     if (!status.connected) {
-      showToast('No GoPro detected. Plug it in via USB and make sure it is on.')
+      showToast('No GoPro detected. Plug it in via USB, or join the camera’s Wi-Fi network.')
       return
     }
     navigate('gopro', '')
